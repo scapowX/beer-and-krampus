@@ -69,6 +69,8 @@
   /* ---------- leaderboard ---------- */
   #lbBtn { position: fixed; top: 14px; right: 14px; z-index: 5; font-size: 20px; padding: 6px 16px;
     background: linear-gradient(180deg, #ffb833, #b56500); box-shadow: 0 4px 0 #5a3000, 0 0 18px rgba(255,180,0,.35); }
+  #introMuteBtn { position: fixed; top: 14px; left: 14px; z-index: 5; font-size: 18px; padding: 6px 14px;
+    background: linear-gradient(180deg, #444, #1b1b1b); box-shadow: 0 4px 0 #111; }
   #lbModal { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center;
     background: rgba(0,0,0,.8); padding: 14px; }
   .lb-form { display: flex; gap: 8px; justify-content: center; margin: 12px 0 8px; flex-wrap: wrap; }
@@ -115,6 +117,7 @@
     #who { font-size: 16px; } #score { font-size: 20px; } .row { font-size: 9.5px; } .bar { height: 8px; }
     #msg { font-size: 32px; } .card { padding: 16px 18px; } h2 { font-size: 32px; }
     #lbBtn { top: 8px; right: 8px; font-size: 15px; padding: 5px 11px; }
+    #introMuteBtn { top: 8px; left: 8px; font-size: 14px; padding: 5px 10px; }
   }
   @media (max-height: 540px) and (min-width: 600px) { .pc { width: 22vw; } }
   #help { position: fixed; bottom: 12px; width: 100%; text-align: center; font-size: 12px; opacity: .55; pointer-events: none; display: none; }
@@ -139,6 +142,7 @@
 <div id="joy"><div id="knob"></div></div>
 <div id="joyHint">👆 Touch & drag anywhere to move</div>
 
+<button id="introMuteBtn">🔊 Intro</button>
 <button id="lbBtn">🏆 TOP 10</button>
 <div id="select">
   <div class="top">
@@ -222,7 +226,7 @@ function renderLeaderboard(el, res, limit = 10) {
     el.innerHTML = `<div class="lb-title">${tag}</div><div class="lb-empty">No scores yet — grab some beers! 🍺</div>`;
     return;
   }
-  const icons = { Schusti: '🎸', Riri: '🥁', Flo: '🎤', Ben: '⚡' };
+  const icons = { Schusti: '🎸', Riri: '🥁', Flo: '🎤', Ben: '⚡', Benni: '⚡' };
   el.innerHTML = `<div class="lb-title">${tag}</div>` + rows.map((r, i) => `
     <div class="lb-row">
       <span class="rk">#${i + 1}</span>
@@ -241,10 +245,10 @@ const CHARS = [
   { id: 'riri', name: 'Riri', role: 'Drums', ability: 'sticks', abilityName: 'Stick Throw', speed: 7.0, tolerance: 0.65, icon: '🥁',
     desc: 'Hurls drumsticks with auto-aim. A hit stuns the Krampus. Every beer = +1 stick.',
     look: { skin: 0xdca882, shirt: 0x8a1212, sleeveless: true, pants: 0x202020, hair: 'spiky', hairColor: 0x3a2414, bandana: 0x111111, shades: true, instrument: 'sticks' } },
-  { id: 'flo', name: 'Flo', role: 'Vocals', ability: 'scream', abilityName: 'Siren Scream', speed: 7.3, tolerance: 0.9, icon: '🎤',
-    desc: 'An ear-splitting high note – freezes the Krampus wherever he is. Charges slower.',
-    look: { skin: 0xeec4a0, shirt: 0xaa1515, jacket: 0x161616, pants: 0x2a2a2a, hair: 'santa', hairColor: 0xc9a050, beard: 'stubble', instrument: 'mic' } },
-  { id: 'ben', name: 'Ben', role: 'Guitar', ability: 'solo', abilityName: 'Shred Solo', speed: 7.6, tolerance: 0.5, icon: '⚡',
+  { id: 'flo', name: 'Flo', role: 'Vocals', ability: 'salto', abilityName: 'Salto Mortale', speed: 7.3, tolerance: 0.9, icon: '🎤',
+    desc: 'Acrobatic 360° flip over danger! Invulnerable mid-air & stuns Krampus on landing.',
+    look: { skin: 0xeec4a0, shirt: 0xaa1515, jacket: 0x161616, pants: 0x2a2a2a, hair: 'curly', hairColor: 0x4a2c14, beard: 'stubble', instrument: 'mic' } },
+  { id: 'ben', name: 'Benni', role: 'Guitar', ability: 'solo', abilityName: 'Shred Solo', speed: 7.6, tolerance: 0.5, icon: '⚡',
     desc: 'Face-melting solo: sprint with steady legs while the Krampus covers his ears.',
     look: { skin: 0xf0c8a8, shirt: 0x3d5a80, vest: true, pants: 0x111111, hair: 'short', hairColor: 0x4a2c14, beard: 'full', instrument: 'guitar' } },
 ];
@@ -671,14 +675,21 @@ function buildMusician(cfg) {
     for (const s of [-1, 1]) { const side = box(0.06, 0.24, 0.32, M.hair); side.position.set(s * 0.26, 0.53, -0.08); head.add(side); }
     const fringe = box(0.5, 0.07, 0.06, M.hair); fringe.position.set(0, 0.62, 0.25); head.add(fringe);
   }
-  if (L.hair === 'santa') {
-    const back = box(0.56, 0.5, 0.1, M.hair); back.position.set(0, 0.4, -0.27); head.add(back);
-    for (let i = 0; i < 8; i++) mkStrand(-0.24 + i * 0.07, 0.6, -0.3, 0.5 + Math.random() * 0.2, 0);
-    for (const s of [-1, 1]) for (let j = 0; j < 3; j++) mkStrand(s * 0.28, 0.6, -0.18 + j * 0.12, 0.35 + Math.random() * 0.1, s);
-    const red = mat(0xc8102e, { roughness: .9 }), white = mat(0xffffff, { roughness: 1 });
-    const brim = box(0.6, 0.13, 0.6, white); brim.position.y = 0.67; head.add(brim);
-    const hat = cone(0.29, 0.62, red, 10); hat.position.set(0, 0.98, -0.04); hat.rotation.x = -0.5; head.add(hat);
-    const pom = sph(0.085, white, 8); pom.position.set(0, 1.25, -0.19); head.add(pom);
+  if (L.hair === 'curly') {
+    const cap = box(0.52, 0.12, 0.52, M.hair); cap.position.y = 0.65; head.add(cap);
+    const back = box(0.52, 0.32, 0.08, M.hair); back.position.set(0, 0.52, -0.25); head.add(back);
+    const curls = [
+      [-0.2, 0.72, 0.16], [0, 0.75, 0.18], [0.2, 0.72, 0.16],
+      [-0.22, 0.73, 0], [0, 0.77, 0], [0.22, 0.73, 0],
+      [-0.2, 0.71, -0.18], [0, 0.73, -0.2], [0.2, 0.71, -0.18],
+      [-0.27, 0.58, 0.08], [-0.27, 0.56, -0.1], [0.27, 0.58, 0.08], [0.27, 0.56, -0.1],
+      [-0.14, 0.55, -0.27], [0.14, 0.55, -0.27], [0, 0.48, -0.27],
+      [-0.1, 0.68, 0.24], [0.1, 0.68, 0.24]
+    ];
+    for (const [cx, cy, cz] of curls) {
+      const puff = sph(0.1 + Math.random() * 0.025, M.hair, 8);
+      puff.position.set(cx, cy, cz); head.add(puff);
+    }
   }
   if (L.hair === 'spiky') {
     const cap = box(0.54, 0.12, 0.54, M.hair); cap.position.y = 0.66; head.add(cap);
@@ -926,8 +937,17 @@ function makeBeer(golden) {
 let actx = null, master = null, noiseBuf = null;
 let nextNote = 0, noteIdx = 0, bellTimer = 0, growlTimer = 0;
 const TRACK = 'music files/Manicand_171123.mp3';
-let bgm = null, bgmOk = false;
+const INTRO_TRACK = 'music files/Anything.mp3';
+let bgm = null, bgmOk = false, introBgm = null, introMuted = false;
 const pattern = [40, 40, 52, 40, 43, 43, 55, 43, 45, 45, 57, 45, 38, 38, 50, 47];
+function startIntroTrack() {
+  if (introMuted || game.state !== 'menu') return;
+  if (!introBgm) { introBgm = new Audio(INTRO_TRACK); introBgm.loop = true; introBgm.volume = 0.45; }
+  if (introBgm.paused) { const p = introBgm.play(); if (p && p.catch) p.catch(() => {}); }
+}
+function stopIntroTrack() {
+  if (introBgm) { introBgm.pause(); try { introBgm.currentTime = 0; } catch {} }
+}
 function ensureBgm() {
   if (bgm) return;
   bgm = new Audio(TRACK);
@@ -1055,19 +1075,19 @@ function sfxSolo(dur) {
     o.start(t0 + t); vib.start(t0 + t); o.stop(t0 + t + 0.12); vib.stop(t0 + t + 0.12);
   }
 }
-function sfxScream() {
+function sfxSalto() {
   if (!actx) return; const t = actx.currentTime;
-  const o = actx.createOscillator(), o2 = actx.createOscillator(), vib = actx.createOscillator(), vg = actx.createGain();
-  const f = actx.createBiquadFilter(), g = actx.createGain();
-  o.type = 'sawtooth'; o2.type = 'triangle';
-  o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(1180, t + 0.35); o.frequency.setValueAtTime(1180, t + 1.1); o.frequency.exponentialRampToValueAtTime(880, t + 1.45);
-  o2.frequency.setValueAtTime(1040, t); o2.frequency.exponentialRampToValueAtTime(2360, t + 0.35);
-  vib.frequency.value = 9; vg.gain.value = 32; vib.connect(vg); vg.connect(o.frequency);
-  f.type = 'bandpass'; f.Q.value = 2.5; f.frequency.setValueAtTime(1600, t);
-  env(g, t, 0.32, 0.06, 1.45);
-  const g2 = actx.createGain(); g2.gain.value = 0.35; o2.connect(g2); g2.connect(f);
-  o.connect(f); f.connect(g); g.connect(master);
-  o.start(t); o2.start(t); vib.start(t); o.stop(t + 1.55); o2.stop(t + 1.55); vib.stop(t + 1.55);
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = 'triangle'; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(640, t + 0.35); o.frequency.exponentialRampToValueAtTime(220, t + 0.75);
+  env(g, t, 0.32, 0.03, 0.75); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.8);
+  noiseHit(t, 'bandpass', 1400, 0.2, 0.45);
+}
+function sfxLand() {
+  if (!actx) return; const t = actx.currentTime;
+  kick(t);
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(35, t + 0.35);
+  env(g, t, 0.4, 0.005, 0.35); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.4);
 }
 function sfxHic() {
   if (!actx) return; const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
@@ -1098,7 +1118,7 @@ function sfxOver() {
 // ============================================================ GAME STATE
 const krampus = buildKrampus(); scene.add(krampus.root);
 const beers = [], sticks = [], trail = [], shockwaves = [];
-const game = { state: 'menu', sel: 0, score: 0, beers: 0, thirst: 100, drunk: 0, charge: 0, ammo: 0, time: 0, danger: 0, stun: 0, spawn: 0, hic: 5, caughtT: 0, act: 0, solo: 0, cool: 0, shake: 0, trailT: 0 };
+const game = { state: 'menu', sel: 0, score: 0, beers: 0, thirst: 100, drunk: 0, charge: 0, ammo: 0, time: 0, danger: 0, stun: 0, spawn: 0, hic: 5, caughtT: 0, act: 0, solo: 0, salto: 0, cool: 0, shake: 0, trailT: 0 };
 const bestKey = () => 'beerKrampusBest_' + CHARS[game.sel].id;
 let player = band[0];
 const keys = {};
@@ -1183,20 +1203,22 @@ function goMenu() {
   stopTrack();
   beers.forEach(b => scene.remove(b)); beers.length = 0; clearProjectiles();
   band.forEach(placeOnStage);
-  krampus.stars.visible = false; krampus.body.rotation.set(0, 0, 0); game.stun = 0; game.solo = 0;
+  krampus.stars.visible = false; krampus.body.rotation.set(0, 0, 0); game.stun = 0; game.solo = 0; game.salto = 0;
   touch.active = false; touch.x = touch.y = 0; ui.joy.style.display = 'none'; ui.joyHint.style.display = 'none';
   ui.over.style.display = 'none'; ui.hud.style.display = 'none'; ui.select.style.display = 'flex';
-  $('lbBtn').style.display = 'block';
+  $('lbBtn').style.display = 'block'; $('introMuteBtn').style.display = 'block';
+  startIntroTrack();
   ui.slamBtn.style.display = 'none'; ui.help.style.display = 'none';
 }
 
 function startGame() {
   initAudio();
+  stopIntroTrack();
   const c = CHARS[game.sel];
   beers.forEach(b => scene.remove(b)); beers.length = 0; clearProjectiles();
   band.forEach(placeOnStage);
   player = band[game.sel];
-  Object.assign(game, { state: 'play', score: 0, beers: 0, thirst: 100, drunk: 0.35, charge: c.ability === 'scream' ? 0.25 : 0.34, ammo: 3, time: 0, danger: 0, stun: 0, spawn: 2.5, hic: 4, caughtT: 0, shake: 0, act: 0, solo: 0, cool: 0,
+  Object.assign(game, { state: 'play', score: 0, beers: 0, thirst: 100, drunk: 0.35, charge: 0.34, ammo: 3, time: 0, danger: 0, stun: 0, spawn: 2.5, hic: 4, caughtT: 0, shake: 0, act: 0, solo: 0, salto: 0, cool: 0,
     best: +(localStorage.getItem(bestKey()) || 0) });
   unlockTrack();
   player.root.position.set(0, 0, 6); player.root.rotation.set(0, 0, 0); player.vel.set(0, 0, 0); player.yaw = 0;
@@ -1207,7 +1229,7 @@ function startGame() {
   resolve(krampus.root.position, 1);
   for (let i = 0; i < 6; i++) spawnBeer();
   ui.select.style.display = 'none'; ui.over.style.display = 'none'; ui.hud.style.display = 'flex';
-  $('lbBtn').style.display = 'none'; $('lbModal').style.display = 'none';
+  $('lbBtn').style.display = 'none'; $('lbModal').style.display = 'none'; $('introMuteBtn').style.display = 'none';
   ui.who.textContent = `${c.name} – ${c.role}`;
   ui.slamLabel.textContent = `${c.abilityName} [Space]`;
   ui.help.textContent = `WASD / Arrows: stagger around  •  SPACE: ${c.abilityName}`;
@@ -1303,17 +1325,11 @@ function trySpecial() {
     showMsg('🎸 SHRED SOLO! 🎸', 1.5);
     popText('⚡ FACE-MELTER! ⚡', pp.clone().add(new THREE.Vector3(0, 3, 0)), '#ff9a3c', 30);
   }
-  if (ab === 'scream') {
-    if (game.charge < 1) return;
-    game.charge = 0; game.act = 0.7; game.shake = 0.5;
-    sfxScream();
-    for (let i = 0; i < 2; i++) {
-      const ring = new THREE.Mesh(new THREE.RingGeometry(0.8, 1.3, 48), new THREE.MeshBasicMaterial({ color: i ? 0xffcc33 : 0xff4fd8, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-      ring.rotation.x = -Math.PI / 2; ring.position.copy(pp); ring.position.y = 0.2 + i * 0.6;
-      scene.add(ring); shockwaves.push({ m: ring, t: -i * 0.12 });
-    }
-    popText('🎤 AAAAAAHHHH!!', pp.clone().add(new THREE.Vector3(0, 3.2, 0)), '#ff4fd8', 30);
-    if (game.spawn <= 0) stunKrampus(4, pp, 6, 'FROZEN!');
+  if (ab === 'salto') {
+    if (game.charge < 1 || game.salto > 0) return;
+    game.charge = 0; game.salto = 0.85; game.act = 0.85;
+    sfxSalto();
+    popText('🤸 SALTO MORTALE!', pp.clone().add(new THREE.Vector3(0, 3.2, 0)), '#ff4fd8', 30);
   }
 }
 
@@ -1332,6 +1348,13 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 $('startBtn').onclick = startGame;
+$('introMuteBtn').onclick = () => {
+  introMuted = !introMuted;
+  $('introMuteBtn').textContent = introMuted ? '🔇 Intro' : '🔊 Intro';
+  if (introMuted) stopIntroTrack(); else startIntroTrack();
+};
+addEventListener('pointerdown', () => { if (game.state === 'menu') startIntroTrack(); }, { passive: true });
+addEventListener('keydown', () => { if (game.state === 'menu') startIntroTrack(); }, { passive: true });
 $('lbBtn').onclick = async () => {
   $('lbModal').style.display = 'flex';
   $('lbModalBody').innerHTML = '<div class="lb-empty">Loading…</div>';
@@ -1488,16 +1511,26 @@ function update(dt) {
 
     if (game.solo > 0) game.solo -= dt;
     const soloing = game.solo > 0;
-    // ---------------- drunk steering (tolerance makes it milder; a solo steadies the legs)
-    const D = soloing ? 0 : game.drunk * (1.25 - C.tolerance * 0.5);
+    const prevSalto = game.salto;
+    if (game.salto > 0) game.salto = Math.max(0, game.salto - dt);
+    const salting = game.salto > 0;
+    if (prevSalto > 0 && game.salto === 0) {
+      game.shake = 0.55; sfxLand();
+      const ring = new THREE.Mesh(new THREE.RingGeometry(0.8, 1.3, 48), new THREE.MeshBasicMaterial({ color: 0xff4fd8, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+      ring.rotation.x = -Math.PI / 2; ring.position.copy(player.root.position); ring.position.y = 0.12;
+      scene.add(ring); shockwaves.push({ m: ring, t: 0 });
+      if (game.spawn <= 0 && krampus.root.position.distanceTo(player.root.position) < 10) stunKrampus(3, player.root.position, 15, 'STUNNED!');
+    }
+    // ---------------- drunk steering (tolerance makes it milder; a solo or salto steadies the legs)
+    const D = (soloing || salting) ? 0 : game.drunk * (1.25 - C.tolerance * 0.5);
     const wob = D * (Math.sin(t * 1.7) * 0.75 + Math.sin(t * 0.53 + 2) * 0.55);
     const c = Math.cos(wob), s = Math.sin(wob);
     let dx = ix * c - iz * s, dz = ix * s + iz * c;
     const sway = D * Math.sin(t * 2.2) * 0.5;
     dx += -dz * sway; dz += dx * sway;
-    const speed = C.speed * (soloing ? 1.55 : 1);
+    const speed = C.speed * (soloing || salting ? 1.55 : 1);
     tmp.set(dx, 0, dz).multiplyScalar(speed);
-    if (!hasInput) tmp.set(Math.sin(t * 0.9), 0, Math.cos(t * 0.7)).multiplyScalar(D * 1.6);
+    if (!hasInput) tmp.set(salting ? Math.sin(player.yaw) * speed : Math.sin(t * 0.9) * D * 1.6, 0, salting ? Math.cos(player.yaw) * speed : Math.cos(t * 0.7) * D * 1.6);
     const grip = 11 - D * 7.5;
     player.vel.lerp(tmp, 1 - Math.exp(-grip * dt));
 
@@ -1519,6 +1552,12 @@ function update(dt) {
     if (spd > 0.4 && game.act <= 0) player.yaw = lerpAngle(player.yaw, Math.atan2(player.vel.x, player.vel.z), 1 - Math.exp(-10 * dt));
     player.root.rotation.y = player.yaw;
     animateMusician(player, dt, t, { spd, drunk: game.drunk, bpm: curBpm(), act: game.act > 0 ? game.act / 0.6 : 0, solo: soloing });
+    if (salting) {
+      const sp = 1 - game.salto / 0.85;
+      player.body.position.y = Math.sin(sp * Math.PI) * 3.8;
+      player.body.rotation.x = sp * Math.PI * 2;
+      player.body.rotation.z = 0;
+    }
 
     // solo flame trail
     if (soloing) {
@@ -1547,7 +1586,7 @@ function update(dt) {
         game.score += g ? 3 : 1;
         game.thirst = Math.min(100, game.thirst + (g ? 60 : 32));
         game.drunk = Math.min(1, game.drunk + (g ? 0.2 : 0.09));
-        game.charge = Math.min(1, game.charge + (g ? 1 : (C.ability === 'scream' ? 0.25 : 0.34)));
+        game.charge = Math.min(1, game.charge + (g ? 1 : 0.34));
         game.ammo = Math.min(8, game.ammo + (g ? 3 : 1));
         sfxBeer(g);
         const cheers = ['PROST!', 'CHEERS!', 'SKÅL!', 'GLUG GLUG!', 'BURP!', 'SALUTE!', 'NA ZDRAVÍ!'];
@@ -1618,7 +1657,7 @@ function update(dt) {
 
     const kd = Math.hypot(kp.x - player.root.position.x, kp.z - player.root.position.z);
     game.danger = game.spawn > 0 ? 0 : clamp(1 - (kd - 2) / 18, 0, 1);
-    if (game.spawn <= 0 && game.stun <= 0 && kd < 1.5) {
+    if (game.spawn <= 0 && game.stun <= 0 && !salting && kd < 1.5) {
       game.state = 'caught'; game.caughtT = 0; game.solo = 0; sfxOver(); game.shake = 0.8;
       popText('GOTCHA!', kp.clone().add(new THREE.Vector3(0, 4.5, 0)), '#ff3030', 40);
     }
