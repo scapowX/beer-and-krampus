@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Beer & Krampus – Hellhound Hangover</title>
+<title>Beer & Krampus – WE LIKE CAKE HANGOVER</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Metal+Mania&family=Rubik:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -37,7 +37,7 @@
     color: #ffcc33; text-shadow: 0 0 18px rgba(255,160,0,.7), 4px 4px 0 #400; }
   h1 span { color: #ff3333; text-shadow: 0 0 18px rgba(255,0,0,.8), 4px 4px 0 #200; }
   .sub { opacity: .88; margin: 8px 0 0; line-height: 1.45; font-size: 15px; }
-  .bottom { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .bottom, #charPicker { display: flex; flex-direction: column; align-items: center; gap: 14px; }
   .pick { font-family: 'Metal Mania', cursive; font-size: 26px; color: #ff5050; text-shadow: 0 0 10px #f00; }
   .cards { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
   .pc { width: 200px; padding: 12px 14px; border-radius: 14px; background: rgba(15,10,30,.85); border: 2px solid rgba(255,255,255,.12);
@@ -107,7 +107,7 @@
     background: rgba(0,0,0,.4); padding: 8px 12px; border-radius: 10px; }
   @media (max-width: 760px), (max-height: 540px) {
     h1 { font-size: 34px; } .sub, .keys { display: none; } .pick { font-size: 18px; }
-    #select { padding: 10px 8px 12px; } .bottom { gap: 8px; } .cards { gap: 8px; }
+    #select { padding: 10px 8px 12px; } .bottom, #charPicker { gap: 8px; } .cards { gap: 8px; }
     .pc { width: min(200px, 45vw); padding: 7px 10px; border-radius: 10px; }
     .pc .nm { font-size: 22px; } .pc .rl { font-size: 10px; margin-bottom: 2px; } .pc .ab { font-size: 12px; }
     .pc .ds, .pc .st { display: none; } .pc .tr { font-size: 10px; margin-top: 2px; }
@@ -147,14 +147,19 @@
 <div id="select">
   <div class="top">
     <h1>Beer <span>&</span> Krampus</h1>
-    <div class="sub">It's Krampusnacht and <b>Hellhound Hangover</b> just finished their set. The band is thirsty –<br>
+    <div class="sub">It's Krampusnacht and <b>WE LIKE CAKE HANGOVER</b> just finished their set. The band is thirsty –<br>
       keep your musician topped up with beer and don't let the <b style="color:#ff4040">Krampus</b> drag him to the underworld!</div>
   </div>
   <div class="bottom">
-    <div class="pick">Choose your musician</div>
-    <div class="cards" id="cards"></div>
-    <div class="keys"><kbd>←</kbd><kbd>→</kbd> / <kbd>1</kbd>–<kbd>4</kbd> choose &nbsp;•&nbsp; <kbd>WASD</kbd> stagger &nbsp;•&nbsp; <kbd>Space</kbd> special move &nbsp;•&nbsp; 🍺 = thirst, points & drunkenness &nbsp;•&nbsp; 🌟🍺 Golden Pils = ×3</div>
-    <button id="startBtn">ROCK ON!</button>
+    <div id="introGate">
+      <button id="enterBtn">🎸 SELECT YOUR CHARACTER</button>
+    </div>
+    <div id="charPicker" style="display:none">
+      <div class="pick">Choose your musician</div>
+      <div class="cards" id="cards"></div>
+      <div class="keys"><kbd>←</kbd><kbd>→</kbd> / <kbd>1</kbd>–<kbd>4</kbd> choose &nbsp;•&nbsp; <kbd>WASD</kbd> stagger &nbsp;•&nbsp; <kbd>Space</kbd> special move &nbsp;•&nbsp; 🍺 = thirst, points & drunkenness &nbsp;•&nbsp; 🌟🍺 Golden Pils = ×3</div>
+      <button id="startBtn">ROCK ON!</button>
+    </div>
   </div>
 </div>
 <div id="over"><div class="card" id="overCard"></div></div>
@@ -408,7 +413,7 @@ function buildDrumKit() {
   // kick drum (axis along z) with logo
   const kick = new THREE.Group(); kick.position.set(0, 0.42, 0.05); kick.rotation.x = Math.PI / 2;
   const ks = cyl(0.42, 0.42, 0.5, shell, 28); kick.add(ks);
-  const logoTex = textTexture([{ text: 'HH', font: 'bold 150px Impact, sans-serif', color: '#ffcc33', y: 128 }, { text: 'HELLHOUND', font: 'bold 30px Impact', color: '#ff4040', y: 210 }], 256, 256, '#111');
+  const logoTex = textTexture([{ text: 'WLC', font: 'bold 120px Impact, sans-serif', color: '#ffcc33', y: 122 }, { text: 'WE LIKE CAKE', font: 'bold 28px Impact', color: '#ff4040', y: 208 }], 256, 256, '#111');
   const front = new THREE.Mesh(new THREE.CircleGeometry(0.41, 32), new THREE.MeshStandardMaterial({ map: logoTex, roughness: .6 }));
   front.rotation.x = -Math.PI / 2; front.position.y = 0.252; kick.add(front);
   for (const yy of [0.24, -0.24]) { const hoop = shade(new THREE.Mesh(new THREE.TorusGeometry(0.43, 0.02, 6, 28), chrome)); hoop.rotation.x = Math.PI / 2; hoop.position.y = yy; kick.add(hoop); }
@@ -473,7 +478,7 @@ function buildDrumKit() {
   const kit = buildDrumKit(); kit.position.set(0, STAGE_H, -0.9); scene.add(kit);
   stageFx.kit = kit;
   // backdrop banner
-  const tex = textTexture([{ text: 'HELLHOUND HANGOVER', font: 'bold 92px Impact, sans-serif', color: '#ffcc33', y: 110 },
+  const tex = textTexture([{ text: 'WE LIKE CAKE HANGOVER', font: 'bold 78px Impact, sans-serif', color: '#ffcc33', y: 110 },
                            { text: '★ KRAMPUSNACHT LIVE ★', font: 'bold 54px Impact, sans-serif', color: '#ff4040', y: 200 }]);
   const bm = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.6 });
   const banner = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 2.1), bm); banner.position.set(0, 5.0, -2.95); scene.add(banner);
@@ -938,15 +943,16 @@ let actx = null, master = null, noiseBuf = null;
 let nextNote = 0, noteIdx = 0, bellTimer = 0, growlTimer = 0;
 const TRACK = 'music files/Manicand_171123.mp3';
 const INTRO_TRACK = 'music files/Anything.mp3';
-let bgm = null, bgmOk = false, introBgm = null, introMuted = false;
+let bgm = null, bgmOk = false, introMuted = false, menuEntered = false;
+const introBgm = new Audio(INTRO_TRACK);
+introBgm.loop = true; introBgm.preload = 'auto'; introBgm.volume = 0.5;
 const pattern = [40, 40, 52, 40, 43, 43, 55, 43, 45, 45, 57, 45, 38, 38, 50, 47];
 function startIntroTrack() {
   if (introMuted || (game.state !== 'menu' && !(game.state === 'play' && game.beers < 12))) return;
-  if (!introBgm) { introBgm = new Audio(INTRO_TRACK); introBgm.loop = true; introBgm.volume = 0.5; }
   if (introBgm.paused) { const p = introBgm.play(); if (p && p.catch) p.catch(() => {}); }
 }
 function stopIntroTrack() {
-  if (introBgm) { introBgm.pause(); try { introBgm.currentTime = 0; } catch {} }
+  introBgm.pause(); try { introBgm.currentTime = 0; } catch {}
 }
 function ensureBgm() {
   if (bgm) return;
@@ -1199,6 +1205,15 @@ function clearProjectiles() {
   trail.forEach(s => scene.remove(s.s)); trail.length = 0;
 }
 
+function enterSelect() {
+  menuEntered = true;
+  $('introGate').style.display = 'none';
+  $('charPicker').style.display = 'flex';
+  $('introMuteBtn').style.display = 'block';
+  initAudio();
+  startIntroTrack();
+}
+
 function goMenu() {
   game.state = 'menu';
   stopTrack();
@@ -1207,8 +1222,11 @@ function goMenu() {
   krampus.stars.visible = false; krampus.body.rotation.set(0, 0, 0); game.stun = 0; game.solo = 0; game.salto = 0;
   touch.active = false; touch.x = touch.y = 0; ui.joy.style.display = 'none'; ui.joyHint.style.display = 'none';
   ui.over.style.display = 'none'; ui.hud.style.display = 'none'; ui.select.style.display = 'flex';
-  $('lbBtn').style.display = 'block'; $('introMuteBtn').style.display = 'block';
-  startIntroTrack();
+  $('lbBtn').style.display = 'block';
+  $('introGate').style.display = menuEntered ? 'none' : 'block';
+  $('charPicker').style.display = menuEntered ? 'flex' : 'none';
+  $('introMuteBtn').style.display = menuEntered ? 'block' : 'none';
+  if (menuEntered) startIntroTrack();
   ui.slamBtn.style.display = 'none'; ui.help.style.display = 'none';
 }
 
@@ -1340,6 +1358,10 @@ addEventListener('keydown', e => {
   keys[e.code] = true;
   if (e.code === 'Space') { e.preventDefault(); if (game.state === 'play') trySpecial(); }
   if (game.state === 'menu') {
+    if (!menuEntered) {
+      if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); enterSelect(); }
+      return;
+    }
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') selectChar(game.sel - 1);
     if (e.code === 'ArrowRight' || e.code === 'KeyD') selectChar(game.sel + 1);
     if (/^Digit[1-4]$/.test(e.code)) selectChar(+e.code.slice(-1) - 1);
@@ -1349,14 +1371,13 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+$('enterBtn').onclick = enterSelect;
 $('startBtn').onclick = startGame;
 $('introMuteBtn').onclick = () => {
   introMuted = !introMuted;
   $('introMuteBtn').textContent = introMuted ? '🔇 Intro' : '🔊 Intro';
   if (introMuted) stopIntroTrack(); else startIntroTrack();
 };
-addEventListener('pointerdown', () => { if (game.state === 'menu') startIntroTrack(); }, { passive: true });
-addEventListener('keydown', () => { if (game.state === 'menu') startIntroTrack(); }, { passive: true });
 $('lbBtn').onclick = async () => {
   $('lbModal').style.display = 'flex';
   $('lbModalBody').innerHTML = '<div class="lb-empty">Loading…</div>';
@@ -1485,8 +1506,8 @@ function update(dt) {
   if (game.state === 'menu') {
     const selM = band[game.sel];
     const sp2 = STAGE_SPOTS[selM.cfg.id].pos;
-    selTarget.position.copy(sp2); selSpot.position.set(sp2.x, 8, sp2.z + 5); selSpot.visible = true;
-    selRing.visible = true; selRing.position.set(sp2.x, STAGE_H + 0.03 + (STAGE_SPOTS[selM.cfg.id].seated ? 0.18 : 0), sp2.z);
+    selTarget.position.copy(sp2); selSpot.position.set(sp2.x, 8, sp2.z + 5); selSpot.visible = menuEntered;
+    selRing.visible = menuEntered; selRing.position.set(sp2.x, STAGE_H + 0.03 + (STAGE_SPOTS[selM.cfg.id].seated ? 0.18 : 0), sp2.z);
     const rs = 1 + Math.sin(t * 5) * 0.08; selRing.scale.set(rs, rs, rs);
     krampus.root.position.set(8 + Math.sin(t * 0.4) * 1.2, 0, 5.5); krampus.root.rotation.y = -1.2 + Math.sin(t * 0.5) * 0.3;
     game.danger = 0.2; animateKrampus(dt, t, 0);
