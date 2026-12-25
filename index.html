@@ -941,8 +941,8 @@ const INTRO_TRACK = 'music files/Anything.mp3';
 let bgm = null, bgmOk = false, introBgm = null, introMuted = false;
 const pattern = [40, 40, 52, 40, 43, 43, 55, 43, 45, 45, 57, 45, 38, 38, 50, 47];
 function startIntroTrack() {
-  if (introMuted || game.state !== 'menu') return;
-  if (!introBgm) { introBgm = new Audio(INTRO_TRACK); introBgm.loop = true; introBgm.volume = 0.45; }
+  if (introMuted || (game.state !== 'menu' && !(game.state === 'play' && game.beers < 12))) return;
+  if (!introBgm) { introBgm = new Audio(INTRO_TRACK); introBgm.loop = true; introBgm.volume = 0.5; }
   if (introBgm.paused) { const p = introBgm.play(); if (p && p.catch) p.catch(() => {}); }
 }
 function stopIntroTrack() {
@@ -964,9 +964,10 @@ function unlockTrack() {
   try { bgm.currentTime = 0; } catch {}
   bgm.muted = true;
   const p = bgm.play();
-  if (p && p.then) p.then(() => { if (game.beers < 3) { bgm.pause(); try { bgm.currentTime = 0; } catch {} } }).catch(() => {});
+  if (p && p.then) p.then(() => { if (game.beers < 12) { bgm.pause(); try { bgm.currentTime = 0; } catch {} } }).catch(() => {});
 }
 function startTrack() {
+  stopIntroTrack();
   ensureBgm();
   bgmOk = true;
   bgm.muted = false;
@@ -1010,7 +1011,7 @@ function noiseHit(t, type, freq, vol, dur) {
   s.connect(f); f.connect(g); g.connect(master); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
 }
 function scheduleMusic() {
-  if (game.beers < 3 || bgmOk || !actx || game.state !== 'play') return;
+  if (game.beers < 12 || bgmOk || !actx || game.state !== 'play') return;
   const tempo = curBpm(), step = 60 / tempo / 2;
   if (nextNote < actx.currentTime) nextNote = actx.currentTime + 0.05;
   while (nextNote < actx.currentTime + 0.15) {
@@ -1213,13 +1214,13 @@ function goMenu() {
 
 function startGame() {
   initAudio();
-  stopIntroTrack();
   const c = CHARS[game.sel];
   beers.forEach(b => scene.remove(b)); beers.length = 0; clearProjectiles();
   band.forEach(placeOnStage);
   player = band[game.sel];
   Object.assign(game, { state: 'play', score: 0, beers: 0, thirst: 100, drunk: 0.35, charge: 0.34, ammo: 3, time: 0, danger: 0, stun: 0, spawn: 2.5, hic: 4, caughtT: 0, shake: 0, act: 0, solo: 0, salto: 0, cool: 0,
     best: +(localStorage.getItem(bestKey()) || 0) });
+  startIntroTrack();
   unlockTrack();
   player.root.position.set(0, 0, 6); player.root.rotation.set(0, 0, 0); player.vel.set(0, 0, 0); player.yaw = 0;
   player.body.rotation.set(0, 0, 0); player.body.position.set(0, 0, 0);
@@ -1244,6 +1245,7 @@ function startGame() {
 function endGame(reason) {
   game.state = 'over';
   stopTrack();
+  stopIntroTrack();
   touch.active = false; touch.x = touch.y = 0; ui.joy.style.display = 'none'; ui.joyHint.style.display = 'none';
   ui.slamBtn.style.display = 'none'; ui.help.style.display = 'none';
   const c = CHARS[game.sel];
@@ -1582,7 +1584,7 @@ function update(dt) {
       if (Math.hypot(b.position.x - player.root.position.x, b.position.z - player.root.position.z) < 1.3) {
         const g = b.userData.golden;
         game.beers++;
-        if (game.beers === 3) startTrack();
+        if (game.beers === 12) startTrack();
         game.score += g ? 3 : 1;
         game.thirst = Math.min(100, game.thirst + (g ? 60 : 32));
         game.drunk = Math.min(1, game.drunk + (g ? 0.2 : 0.09));
